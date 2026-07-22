@@ -1,0 +1,123 @@
+// reports.service.js: Business Logic Layer for Dashboard Metrics and Reports
+const db = require('../config/db');
+
+class ReportsService {
+  // Aggregate dashboard widgets
+  static async getDashboardMetrics() {
+    const queries = {
+      totalUsers: 'SELECT COUNT(*) as count FROM users',
+      totalProjects: 'SELECT COUNT(*) as count FROM projects',
+      completedProjects: "SELECT COUNT(*) as count FROM projects WHERE status = 'Completed'",
+      pendingProjects: "SELECT COUNT(*) as count FROM projects WHERE status IN ('Planning', 'Active', 'On Hold')",
+      totalTasks: 'SELECT COUNT(*) as count FROM tasks',
+      completedTasks: "SELECT COUNT(*) as count FROM tasks WHERE status = 'Done'",
+      overdueTasks: "SELECT COUNT(*) as count FROM tasks WHERE status != 'Done' AND due_date < CURRENT_DATE()",
+      todaysTasks: "SELECT COUNT(*) as count FROM tasks WHERE due_date = CURRENT_DATE()",
+      recentActivities: `
+        SELECT al.*, u.full_name as user_name 
+        FROM activity_logs al 
+        LEFT JOIN users u ON al.user_id = u.id 
+        ORDER BY al.created_at DESC 
+        LIMIT 10
+      `
+    };
+
+    const results = {};
+    const keys = Object.keys(queries);
+
+    await Promise.all(
+      keys.map(async (key) => {
+        const res = await db.query(queries[key]);
+        if (key === 'recentActivities') {
+          results[key] = res.rows;
+        } else {
+          results[key] = parseInt(res.rows[0].count);
+        }
+      })
+    );
+
+    return results;
+  }
+
+  // Generate Projects Report
+  static async getProjectsReport() {
+    const overallStatsQuery = `
+      SELECT 
+        status, 
+        COUNT(*) as count 
+      FROM projects 
+      GROUP BY status
+    `;
+
+    const projectCompletionQuery = `
+      SELECT 
+        p.id, 
+        p.title, 
+        p.status,
+        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) as total_tasks,
+        (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'Done') as completed_tasks
+      FROM projects p
+      WHERE p.status != 'Archived'
+    `;
+
+    const [statsResult, completionResult] = await Promise.all([
+      db.query(overallStatsQuery),
+      db.query(projectCompletionQuery)
+    ]);
+
+    return {
+      statusBreakdown: statsResult.rows,
+      projectCompletionRatios: completionResult.rows.map(p => {
+        const total = parseInt(p.total_tasks);
+        const completed = parseInt(p.completed_tasks);
+        const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+        return {
+          id: p.id,
+          title: p.title,
+          status: p.status,
+          totalTasks: total,
+          completedTasks: completed,
+          completionRate
+        };
+      })
+    };
+  }
+
+  // Generate Tasks Report
+  static async getTasksReport() {
+    const statusStatsQuery = `
+      SELECT status, COUNT(*) as count 
+      FROM tasks 
+      GROUP BY status
+    `;
+
+    const priorityStatsQuery = `
+      SELECT priority, COUNT(*) as count 
+      FROM tasks 
+      GROUP BY priority
+    `;
+
+    const overdueListQuery = `
+      SELECT t.id, t.title, t.due_date, t.priority, t.status, p.title as project_title, u.full_name as assignee_name
+      FROM tasks t
+      JOIN projects p ON t.project_id = p.id
+      LEFT JOIN users u ON t.assigned_to = u.id
+      WHERE t.status != 'Done' AND t.due_date < CURRENT_DATE()
+      ORDER BY t.due_date ASC
+    `;
+
+    const [statusStats, priorityStats, overdueList] = await Promise.all([
+      db.query(statusStatsQuery),
+      db.query(priorityStatsQuery),
+      db.query(overdueListQuery)
+    ]);
+
+    return {
+      statusBreakdown: statusStats.rows,
+      priorityBreakdown: priorityStats.rows,
+      overdueTasks: overdueList.rows
+    };
+  }
+}
+
+module.exports = ReportsService;
