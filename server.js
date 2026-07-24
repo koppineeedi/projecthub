@@ -10,14 +10,12 @@ const commentRoutes = require('./routes/comment.routes');
 const attachmentRoutes = require('./routes/attachment.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const reportsRoutes = require('./routes/reports.routes');
+const activityLogRoutes = require('./routes/activityLog.routes');
 const errorMiddleware = require('./middleware/error.middleware');
 const path = require('path');
 
-
-
 // Load environment variables
 dotenv.config();
-
 
 const app = express();
 
@@ -51,6 +49,7 @@ app.use('/api/comments', commentRoutes);
 app.use('/api/attachments', attachmentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportsRoutes);
+app.use('/api/activity-logs', activityLogRoutes);
 
 
 
