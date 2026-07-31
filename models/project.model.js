@@ -59,9 +59,10 @@ class ProjectModel {
     }
 
     query += ` ORDER BY p.created_at DESC LIMIT ? OFFSET ?`;
-    params.push(limit, offset);
+    params.push(parseInt(limit, 10), parseInt(offset, 10));
 
     const result = await db.query(query, params);
+
     return result.rows;
   }
 

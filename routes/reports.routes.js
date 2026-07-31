@@ -16,4 +16,10 @@ router.get('/projects', authorize('Admin', 'Manager'), ReportsController.getProj
 // GET /reports/tasks - Task distributions and metrics (Admin & Manager only)
 router.get('/tasks', authorize('Admin', 'Manager'), ReportsController.getTasksReport);
 
+// GET /reports/productivity - Employee productivity metrics (Admin & Manager only)
+router.get('/productivity', authorize('Admin', 'Manager'), ReportsController.getProductivityReport);
+
+// GET /reports/monthly - Monthly activity trends (Admin & Manager only)
+router.get('/monthly', authorize('Admin', 'Manager'), ReportsController.getMonthlyReport);
+
 module.exports = router;
