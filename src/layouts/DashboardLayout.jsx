@@ -13,12 +13,11 @@ import {
   LogOut, 
   Menu, 
   X, 
-  User, 
   Check
 } from 'lucide-react';
 
 const DashboardLayout = () => {
-  const { user, logout, isAdmin, isManager } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 

@@ -1,5 +1,5 @@
 // Users.jsx: Administrative accounts directory and CRUD control center
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import UserService from '../services/user.service';
 import { useAuth } from '../context/AuthContext';
@@ -10,9 +10,7 @@ import {
   Edit2, 
   ChevronLeft, 
   ChevronRight, 
-  X, 
-  ShieldAlert,
-  UserCheck
+  X
 } from 'lucide-react';
 
 const Users = () => {
@@ -28,7 +26,7 @@ const Users = () => {
 
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm();
 
-  const loadUsers = async (page = 1) => {
+  const loadUsers = useCallback(async (page = 1) => {
     setLoading(true);
     try {
       const res = await UserService.list({
@@ -45,11 +43,11 @@ const Users = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, pagination.limit]);
 
   useEffect(() => {
     loadUsers(1);
-  }, [search]);
+  }, [loadUsers]);
 
   const handleOpenCreate = () => {
     setEditingUser(null);

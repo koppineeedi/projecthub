@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import AuthService from '../services/auth.service';
 import UserService from '../services/user.service';
 import { useAuth } from '../context/AuthContext';
-import { User, Shield, KeyRound, CheckCircle2 } from 'lucide-react';
+import { User, Shield, KeyRound } from 'lucide-react';
 
 const Profile = () => {
   const { user, refreshProfile } = useAuth();

@@ -1,0 +1,1 @@
+import{n as e}from"./jsx-runtime-C9tXZFW4.js";var t={list:async(t={})=>e.get(`/users`,{params:t}),getById:async t=>e.get(`/users/${t}`),create:async t=>e.post(`/users`,t),update:async(t,n)=>e.put(`/users/${t}`,n),delete:async t=>e.delete(`/users/${t}`)};export{t};

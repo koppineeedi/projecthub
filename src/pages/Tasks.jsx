@@ -1,17 +1,15 @@
 // Tasks.jsx: Interactive Kanban Board with task details, comments, and file attachments
-import React, { useState, useEffect } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import TaskService from '../services/task.service';
 import ProjectService from '../services/project.service';
 import CommentService from '../services/comment.service';
-import UserService from '../services/user.service';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { 
   Plus, 
   Search, 
-  Calendar, 
   Clock, 
   User, 
   Paperclip, 
@@ -19,7 +17,6 @@ import {
   Trash2, 
   Upload, 
   X, 
-  Edit2,
   FileText
 } from 'lucide-react';
 
@@ -28,22 +25,21 @@ const Tasks = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialProjectId = searchParams.get('projectId') || '';
 
-  // Kanban and Filters State
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
-  const [selectedProject, setSelectedProject] = useState(initialProjectId);
-  const [search, setSearch] = useState('');
-  const [priorityFilter, setPriorityFilter] = useState('');
-  const [assigneeFilter, setAssigneeFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Modal States
+  // Filters
+  const [selectedProject, setSelectedProject] = useState(initialProjectId);
+  const [priorityFilter, setPriorityFilter] = useState('');
+  const [assigneeFilter, setAssigneeFilter] = useState('');
+  const [search, setSearch] = useState('');
+
+  // Modals
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
-  
-  // Comments and Attachments State
   const [comments, setComments] = useState([]);
   const [attachments, setAttachments] = useState([]);
   const [newCommentText, setNewCommentText] = useState('');
@@ -52,7 +48,7 @@ const Tasks = () => {
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
-  // Load baseline projects list for the dropdown filter
+  // Load project dropdown items
   const loadProjectsDropdown = async () => {
     try {
       const res = await ProjectService.list({ page: 1, limit: 100 });
@@ -64,8 +60,8 @@ const Tasks = () => {
     }
   };
 
-  // Load team members of the selected project
-  const loadProjectMembers = async (projId) => {
+  // Load members of selected project
+  const loadProjectMembers = useCallback(async (projId) => {
     if (!projId) {
       setTeamMembers([]);
       return;
@@ -78,10 +74,10 @@ const Tasks = () => {
     } catch (err) {
       console.error(err);
     }
-  };
+  }, []);
 
   // Load all tasks based on filters
-  const loadTasks = async () => {
+  const loadTasks = useCallback(async () => {
     setLoading(true);
     try {
       const res = await TaskService.list({
@@ -100,7 +96,7 @@ const Tasks = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedProject, priorityFilter, assigneeFilter, search]);
 
   useEffect(() => {
     loadProjectsDropdown();
@@ -115,7 +111,7 @@ const Tasks = () => {
     } else {
       setSearchParams({});
     }
-  }, [selectedProject, priorityFilter, assigneeFilter, search]);
+  }, [selectedProject, priorityFilter, assigneeFilter, search, loadTasks, loadProjectMembers, setSearchParams]);
 
   // Handle Drag & Drop Status changes
   const handleDragStart = (e, taskId) => {

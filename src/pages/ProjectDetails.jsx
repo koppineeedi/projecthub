@@ -1,5 +1,5 @@
 // ProjectDetails.jsx: Project details and members allocation panel
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ProjectService from '../services/project.service';
 import UserService from '../services/user.service';
@@ -16,7 +16,7 @@ import {
 const ProjectDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, isAdmin, isManager } = useAuth();
+  const { isAdmin, isManager } = useAuth();
 
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,7 +26,7 @@ const ProjectDetails = () => {
   const [selectedUserId, setSelectedUserId] = useState('');
   const [assignError, setAssignError] = useState('');
 
-  const loadProjectDetails = async () => {
+  const loadProjectDetails = useCallback(async () => {
     try {
       const res = await ProjectService.getById(id);
       if (res.success) {
@@ -37,9 +37,9 @@ const ProjectDetails = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
-  const loadUsersList = async () => {
+  const loadUsersList = useCallback(async () => {
     try {
       const res = await UserService.list({ page: 1, limit: 100 });
       if (res.success) {
@@ -48,14 +48,14 @@ const ProjectDetails = () => {
     } catch (err) {
       console.error(err);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadProjectDetails();
     if (isAdmin || isManager) {
       loadUsersList();
     }
-  }, [id]);
+  }, [id, isAdmin, isManager, loadProjectDetails, loadUsersList]);
 
   const handleAssignMember = async () => {
     setAssignError('');

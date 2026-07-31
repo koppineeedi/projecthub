@@ -1,5 +1,5 @@
 // Projects.jsx: Projects list, search/pagination filters, and creation modal
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import ProjectService from '../services/project.service';
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 const Projects = () => {
-  const { user, isAdmin, isManager } = useAuth();
+  const { isAdmin, isManager } = useAuth();
   const navigate = useNavigate();
   
   const [projects, setProjects] = useState([]);
@@ -29,7 +29,7 @@ const Projects = () => {
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
-  const loadProjects = async (page = 1) => {
+  const loadProjects = useCallback(async (page = 1) => {
     setLoading(true);
     try {
       const res = await ProjectService.list({
@@ -47,11 +47,11 @@ const Projects = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, statusFilter, pagination.limit]);
 
   useEffect(() => {
     loadProjects(1);
-  }, [search, statusFilter]);
+  }, [loadProjects]);
 
   const handleCreateProject = async (data) => {
     setServerError('');

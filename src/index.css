@@ -1,8 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.cjs";
 
 @layer base {
   body {
@@ -32,7 +30,7 @@
   }
   
   .glass-card-hover {
-    @apply glass-card hover:border-brand-500/30 hover:shadow-accent hover:-translate-y-0.5 transition-all duration-300;
+    @apply bg-dark-400/50 backdrop-blur-md border border-slate-700/30 shadow-glass rounded-2xl hover:border-brand-500/30 hover:shadow-accent hover:-translate-y-0.5 transition-all duration-300;
   }
 
   .glass-input {
